@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حيّ الأرقام — لعبة القيمة المنزلية</title>
+<style>
+  :root{
+    --night: #170F35;
+    --night2: #241C42;
+    --sand: #FFF3D6;
+    --sand-line: #E8C77E;
+    --cream: #FFF8ED;
+    --ink: #241C42;
+    --ones: #FF6B6B;
+    --tens: #2EC4B6;
+    --hundreds: #FFC145;
+    --thousands: #8B5CF6;
+    --tenthousands: #EC4899;
+    --good: #34D399;
+    --bad: #F87171;
+    --star: #FFD447;
+    font-size: 16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family: "Tahoma", "Segoe UI", "Arial", sans-serif;
+    background: radial-gradient(1200px 800px at 50% -10%, #2A1F55 0%, var(--night) 55%, #0F0A26 100%);
+    color: var(--cream);
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding: 28px 14px 60px;
+  }
+  .stage{
+    width:100%;
+    max-width: 720px;
+  }
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .badge{
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-weight:700;
+    font-size: 0.95rem;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .badge.stars{ color: var(--star); }
+  .progress-track{
+    flex:1;
+    height:10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow:hidden;
+    margin: 0 6px;
+  }
+  .progress-fill{
+    height:100%;
+    background: linear-gradient(90deg, var(--tenthousands), var(--thousands));
+    width:0%;
+    transition: width .5s ease;
+    border-radius:999px;
+  }
+
+  /* ---------- screens ---------- */
+  .screen{ display:none; }
+  .screen.active{ display:block; animation: fadeUp .35s ease; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  .panel{
+    background: var(--night2);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 22px;
+    padding: 30px 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+
+  h1{
+    font-size: 1.9rem;
+    margin: 0 0 6px;
+    line-height:1.3;
+  }
+  .sub{
+    color: #C9C2E8;
+    margin: 0 0 26px;
+    font-size: 1.05rem;
+    line-height:1.7;
+  }
+
+  .roofline{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin: 6px 0 28px;
+  }
+  .roofline .mini-house{ width:46px; height:46px; }
+
+  .btn{
+    display:inline-block;
+    border:none;
+    cursor:pointer;
+    font-family:inherit;
+    font-weight:800;
+    font-size:1.05rem;
+    padding: 15px 30px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #FFDD79, var(--star));
+    color: #3A2900;
+    box-shadow: 0 8px 0 #C99A1B, 0 12px 18px rgba(0,0,0,0.35);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{ transform: translateY(6px); box-shadow: 0 2px 0 #C99A1B, 0 4px 10px rgba(0,0,0,0.3); }
+  .btn.secondary{
+    background: rgba(255,255,255,0.08);
+    color: var(--cream);
+    box-shadow: 0 8px 0 rgba(0,0,0,0.25);
+  }
+  .btn.secondary:active{ box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+  .btn-row{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+  /* ---------- houses street ---------- */
+  .street{
+    direction: ltr;
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    gap: 14px;
+    padding: 20px 6px 10px;
+    margin-bottom: 6px;
+    flex-wrap: nowrap;
+  }
+  .house{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    flex: 1 1 0;
+    max-width: 110px;
+  }
+  .roof{
+    width: 0; height:0;
+    border-left: 34px solid transparent;
+    border-right: 34px solid transparent;
+    border-bottom: 26px solid var(--sand-line);
+    filter: drop-shadow(0 3px 0 rgba(0,0,0,0.15));
+  }
+  .body{
+    width: 68px;
+    height: 68px;
+    background: var(--sand);
+    border: 3px solid var(--sand-line);
+    border-radius: 6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 1.7rem;
+    font-weight:900;
+    color: var(--ink);
+    position:relative;
+  }
+  .house.ones .roof{ border-bottom-color: var(--ones); } .house.ones .body{ border-color: var(--ones); }
+  .house.tens .roof{ border-bottom-color: var(--tens); } .house.tens .body{ border-color: var(--tens); }
+  .house.hundreds .roof{ border-bottom-color: var(--hundreds); } .house.hundreds .body{ border-color: var(--hundreds); }
+  .house.thousands .roof{ border-bottom-color: var(--thousands); } .house.thousands .body{ border-color: var(--thousands); }
+  .house.tenthousands .roof{ border-bottom-color: var(--tenthousands); } .house.tenthousands .body{ border-color: var(--tenthousands); }
+
+  .house .label{
+    direction: rtl;
+    font-size: 0.72rem;
+    font-weight:700;
+    color: #C9C2E8;
+    text-align:center;
+    min-height: 28px;
+  }
+  .house.target .body{
+    animation: pulse 1s infinite;
+    box-shadow: 0 0 0 4px rgba(255,212,71,0.4);
+  }
+  .house.target .roof{ animation: bob 1s infinite; }
+  @keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.08);} }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-3px);} }
+
+  .house.correct .body{ background: var(--good); border-color: #0F9D6E; color:#fff; }
+  .house.wrong .body{ background: var(--bad); border-color: #C23B3B; color:#fff; }
+
+  .question-box{
+    background: rgba(255,255,255,0.05);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin: 18px 0 20px;
+    font-size: 1.15rem;
+    font-weight:700;
+    text-align:center;
+    line-height:1.8;
+  }
+  .question-box .num{
+    direction: ltr;
+    display:inline-block;
+    color: var(--star);
+    font-size: 1.3rem;
+  }
+
+  .options{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .options.wide{
+    grid-template-columns: 1fr;
+  }
+  .credit{
+    text-align:center;
+    margin-top: 22px;
+    color: #8B82B8;
+    font-size: 0.85rem;
+    font-weight:700;
+  }
+  .opt{
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.14);
+    color: var(--cream);
+    border-radius: 14px;
+    padding: 16px 10px;
+    font-size: 1.05rem;
+    font-weight:700;
+    cursor:pointer;
+    transition: all .15s ease;
+    direction: rtl;
+  }
+  .opt .num{ direction: ltr; display:inline-block; }
+  .opt:hover:not(:disabled){ background: rgba(255,255,255,0.12); border-color: var(--star); }
+  .opt:disabled{ cursor:default; }
+  .opt.correct{ background: var(--good); border-color: #0F9D6E; color:#08331F; }
+  .opt.wrong{ background: var(--bad); border-color: #C23B3B; color:#3A0E0E; }
+
+  .feedback{
+    text-align:center;
+    margin-top: 16px;
+    min-height: 30px;
+    font-weight:800;
+    font-size: 1.05rem;
+  }
+  .feedback.good{ color: var(--good); }
+  .feedback.bad{ color: var(--bad); }
+
+  .next-wrap{ text-align:center; margin-top: 18px; }
+
+  /* ---------- results ---------- */
+  .stars-row{
+    display:flex;
+    justify-content:center;
+    gap: 10px;
+    margin: 10px 0 22px;
+  }
+  .stars-row span{
+    font-size: 2.6rem;
+    filter: grayscale(1) opacity(0.3);
+  }
+  .stars-row span.lit{
+    filter: none;
+    animation: pop .4s ease;
+  }
+  @keyframes pop{ from{ transform:scale(0);} to{ transform:scale(1);} }
+  .result-line{ text-align:center; font-size:1.15rem; margin-bottom: 6px; }
+  .result-sub{ text-align:center; color:#C9C2E8; margin-bottom: 24px; }
+
+  @media (max-width: 480px){
+    .body{ width:54px; height:54px; font-size:1.35rem; }
+    .roof{ border-left-width:27px; border-right-width:27px; border-bottom-width:21px; }
+    .street{ gap:8px; }
+    .options{ grid-template-columns: 1fr; }
+    h1{ font-size:1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="topbar" id="topbar" style="display:none;">
+    <div class="badge">🔥 <span id="streakVal">0</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="badge stars">⭐ <span id="scoreVal">0</span></div>
+  </div>
+
+  <!-- شاشة البداية -->
+  <div class="screen active" id="screen-start">
+    <div class="panel">
+      <div class="roofline">
+        <svg class="mini-house" viewBox="0 0 60 60"><polygon points="30,4 4,26 56,26" fill="#EC4899"/><rect x="10" y="26" width="40" height="30" fill="#FFF3D6" stroke="#E8C77E" stroke-width="3"/></svg>
+        <svg class="mini-house" viewBox="0 0 60 60"><polygon points="30,4 4,26 56,26" fill="#8B5CF6"/><rect x="10" y="26" width="40" height="30" fill="#FFF3D6" stroke="#E8C77E" stroke-width="3"/></svg>
+        <svg class="mini-house" viewBox="0 0 60 60"><polygon points="30,4 4,26 56,26" fill="#FFC145"/><rect x="10" y="26" width="40" height="30" fill="#FFF3D6" stroke="#E8C77E" stroke-width="3"/></svg>
+        <svg class="mini-house" viewBox="0 0 60 60"><polygon points="30,4 4,26 56,26" fill="#2EC4B6"/><rect x="10" y="26" width="40" height="30" fill="#FFF3D6" stroke="#E8C77E" stroke-width="3"/></svg>
+        <svg class="mini-house" viewBox="0 0 60 60"><polygon points="30,4 4,26 56,26" fill="#FF6B6B"/><rect x="10" y="26" width="40" height="30" fill="#FFF3D6" stroke="#E8C77E" stroke-width="3"/></svg>
+      </div>
+      <h1>حيّ الأرقام 🏘️</h1>
+      <p class="sub">كل رقم في العدد يسكن في بيت خاص به: بيت الآحاد، بيت العشرات، بيت المئات، بيت الآلاف، وبيت عشرات الآلاف.<br>
+      هل تستطيع مساعدة كل رقم على الوصول إلى بيته الصحيح؟</p>
+      <div class="btn-row">
+        <button class="btn" onclick="startGame()">ابدأ اللعب 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة اللعب -->
+  <div class="screen" id="screen-game">
+    <div class="panel">
+      <div class="street" id="street"></div>
+      <div class="question-box" id="questionBox"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="next-wrap" id="nextWrap" style="display:none;">
+        <button class="btn" id="nextBtn" onclick="nextQuestion()">التالي ⬅️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة النتيجة -->
+  <div class="screen" id="screen-end">
+    <div class="panel">
+      <h1 style="text-align:center;">انتهت اللعبة! 🎉</h1>
+      <div class="stars-row" id="starsRow">
+        <span id="star1">⭐</span><span id="star2">⭐</span><span id="star3">⭐</span>
+      </div>
+      <div class="result-line" id="resultLine"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="btn-row">
+        <button class="btn" onclick="startGame()">العب مرة أخرى 🔁</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============ إعداد عام ============ */
+const PLACES = [
+  {key:'ones',          name:'آحاد',            mult:1},
+  {key:'tens',           name:'عشرات',           mult:10},
+  {key:'hundreds',       name:'مئات',            mult:100},
+  {key:'thousands',      name:'آلاف',            mult:1000},
+  {key:'tenthousands',   name:'عشرات الآلاف',    mult:10000},
+];
+const TOTAL_QUESTIONS = 10;
+
+let state = {};
+
+function toArabicDigits(input){
+  const map = {'0':'٠','1':'١','2':'٢','3':'٣','4':'٤','5':'٥','6':'٦','7':'٧','8':'٨','9':'٩'};
+  return String(input).replace(/[0-9]/g, d => map[d]);
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function pick(arr){ return arr[randInt(0,arr.length-1)]; }
+
+/* أرقام العدد مرتبة من أعلى منزلة إلى الآحاد + أسماء منازلها */
+function digitsWithPlaces(numStr){
+  const len = numStr.length;
+  const placesForLen = PLACES.slice(0, len).reverse(); // من الأعلى إلى الآحاد
+  return numStr.split('').map((d,i)=>({
+    digit: Number(d),
+    place: placesForLen[i]
+  }));
+}
+
+/* ============ توليد الأسئلة ============ */
+function makeNumber(level){
+  if(level === 1) return String(randInt(1000,9999));
+  return String(randInt(10000,99999));
+}
+
+function genOptionsUnique(correctLabel, generator, count){
+  const set = new Set([correctLabel]);
+  let guard = 0;
+  while(set.size < count && guard < 50){
+    set.add(generator());
+    guard++;
+  }
+  return shuffle(Array.from(set));
+}
+
+function questionTypeA(numStr){
+  // ما القيمة المنزلية للرقم المظلل
+  const dp = digitsWithPlaces(numStr);
+  const idx = randInt(0, dp.length-1);
+  const target = dp[idx];
+  const correct = target.place.name;
+  const allNames = PLACES.slice(0, dp.length).map(p=>p.name);
+  const distractors = allNames.filter(n => n !== correct);
+  const options = genOptionsUnique(correct, ()=>pick(distractors), Math.min(4, allNames.length));
+  return {
+    type:'A',
+    numStr, highlightIndex: idx,
+    prompt: `ما القيمة المنزلية للرقم المظلّل؟`,
+    options: options.map(o => ({label:o, correct: o===correct}))
+  };
+}
+
+function questionTypeB(numStr){
+  // ما قيمة الرقم المظلل
+  const dp = digitsWithPlaces(numStr);
+  const idx = randInt(0, dp.length-1);
+  const target = dp[idx];
+  const correctVal = target.digit * target.place.mult;
+  const gen = () => {
+    const choice = randInt(0,3);
+    if(choice===0) return target.digit; // خطأ شائع: القيمة = الرقم نفسه
+    if(choice===1) return target.digit * (target.place.mult*10);
+    if(choice===2 && target.place.mult>1) return target.digit * (target.place.mult/10);
+    return correctVal + pick([10,-10,100,-100,1,-1]);
+  };
+  const optionsNum = genOptionsUnique(correctVal, gen, 4).filter(v => v>=0);
+  while(optionsNum.length < 4) optionsNum.push(correctVal + optionsNum.length*3+1);
+  return {
+    type:'B',
+    numStr, highlightIndex: idx,
+    prompt: `ما قيمة الرقم المظلّل في العدد؟`,
+    options: optionsNum.map(o => ({label: toArabicDigits(o), correct: o===correctVal}))
+  };
+}
+
+function questionTypeC(level){
+  // تركيب عدد من قيمه المنزلية
+  const len = level===1 ? 4 : 5;
+  const placesForLen = PLACES.slice(0,len).reverse();
+  const digits = placesForLen.map(()=> randInt(1,9));
+  const numStr = digits.join('');
+  const correctVal = Number(numStr);
+  const partsText = placesForLen.map((p,i)=> `${toArabicDigits(digits[i])} ${p.name}`).join(' + ');
+
+  const gen = () => {
+    const dcopy = digits.slice();
+    const mode = randInt(0,2);
+    if(mode===0 && dcopy.length>1){
+      const i = randInt(0,dcopy.length-1);
+      let j = randInt(0,dcopy.length-1);
+      if(j===i) j = (j+1)%dcopy.length;
+      [dcopy[i],dcopy[j]] = [dcopy[j],dcopy[i]];
+    } else {
+      const i = randInt(0,dcopy.length-1);
+      dcopy[i] = ((dcopy[i] + randInt(1,3) - 1) % 9) + 1;
+    }
+    return Number(dcopy.join(''));
+  };
+  const optionsNum = genOptionsUnique(correctVal, gen, 4);
+  return {
+    type:'C',
+    numStr: null,
+    prompt: `أي عدد يساوي:<br><span style="font-size:1rem;">${partsText}</span> ؟`,
+    options: optionsNum.map(o => ({label: toArabicDigits(o), correct: o===correctVal}))
+  };
+}
+
+function generateQuestion(index){
+  const level = index < 5 ? 1 : 2;
+  const type = pick(['A','A','B','C']);
+  if(type === 'C') return questionTypeC(level);
+  const numStr = makeNumber(level);
+  return type === 'A' ? questionTypeA(numStr) : questionTypeB(numStr);
+}
+
+/* ============ منطق اللعبة ============ */
+function startGame(){
+  state = {
+    index: 0,
+    score: 0,
+    streak: 0,
+    correctCount: 0,
+    questions: Array.from({length:TOTAL_QUESTIONS}, (_,i)=>generateQuestion(i))
+  };
+  document.getElementById('topbar').style.display = 'flex';
+  showScreen('screen-game');
+  renderQuestion();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateTopbar(){
+  document.getElementById('scoreVal').textContent = toArabicDigits(state.score);
+  document.getElementById('streakVal').textContent = toArabicDigits(state.streak);
+  const pct = (state.index / TOTAL_QUESTIONS) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function renderStreet(numStr, highlightIndex){
+  const streetEl = document.getElementById('street');
+  streetEl.innerHTML = '';
+  if(!numStr){ streetEl.style.display = 'none'; return; }
+  streetEl.style.display = 'flex';
+  const dp = digitsWithPlaces(numStr);
+  dp.forEach((d, i) => {
+    const house = document.createElement('div');
+    house.className = 'house ' + d.place.key;
+    if(i === highlightIndex) house.classList.add('target');
+    house.id = 'house-' + i;
+    house.innerHTML = `
+      <div class="roof"></div>
+      <div class="body">${toArabicDigits(d.digit)}</div>
+      <div class="label">${d.place.name}</div>
+    `;
+    streetEl.appendChild(house);
+  });
+}
+
+function renderQuestion(){
+  updateTopbar();
+  const q = state.questions[state.index];
+  renderStreet(q.numStr, q.highlightIndex);
+
+  const qBox = document.getElementById('questionBox');
+  if(q.numStr){
+    qBox.innerHTML = `${q.prompt}<br><span class="num">${toArabicDigits(q.numStr)}</span>`;
+  } else {
+    qBox.innerHTML = q.prompt;
+  }
+
+  const optsEl = document.getElementById('options');
+  optsEl.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="num">${opt.label}</span>`;
+    btn.onclick = () => selectAnswer(opt, btn);
+    optsEl.appendChild(btn);
+  });
+
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('nextWrap').style.display = 'none';
+}
+
+function selectAnswer(opt, btnEl){
+  const q = state.questions[state.index];
+  const allBtns = document.querySelectorAll('.opt');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+
+  if(opt.correct){
+    btnEl.classList.add('correct');
+    state.score += 10 + state.streak * 2;
+    state.streak += 1;
+    state.correctCount += 1;
+    fb.textContent = 'إجابة صحيحة! أحسنت 🌟';
+    fb.className = 'feedback good';
+    if(q.highlightIndex !== undefined){
+      const h = document.getElementById('house-' + q.highlightIndex);
+      if(h){ h.classList.remove('target'); h.classList.add('correct'); }
+    }
+  } else {
+    btnEl.classList.add('wrong');
+    state.streak = 0;
+    fb.textContent = 'إجابة غير صحيحة، حاول تتذكّر ترتيب المنازل 💡';
+    fb.className = 'feedback bad';
+    allBtns.forEach(b => {
+      // إظهار الإجابة الصحيحة
+    });
+    const correctOpt = Array.from(allBtns).find((b,i)=> q.options[i].correct);
+    if(correctOpt) correctOpt.classList.add('correct');
+    if(q.highlightIndex !== undefined){
+      const h = document.getElementById('house-' + q.highlightIndex);
+      if(h){ h.classList.remove('target'); h.classList.add('wrong'); }
+    }
+  }
+
+  updateTopbar();
+  document.getElementById('nextWrap').style.display = 'block';
+}
+
+function nextQuestion(){
+  state.index += 1;
+  if(state.index >= TOTAL_QUESTIONS){
+    endGame();
+  } else {
+    renderQuestion();
+  }
+}
+
+function endGame(){
+  updateTopbar();
+  showScreen('screen-end');
+  const correct = state.correctCount;
+  let stars = 0;
+  if(correct >= 9) stars = 3;
+  else if(correct >= 7) stars = 2;
+  else if(correct >= 5) stars = 1;
+
+  for(let i=1;i<=3;i++){
+    document.getElementById('star'+i).classList.toggle('lit', i<=stars);
+  }
+
+  document.getElementById('resultLine').textContent =
+    `أجبت إجابة صحيحة عن ${toArabicDigits(correct)} من ${toArabicDigits(TOTAL_QUESTIONS)} أسئلة`;
+
+  const messages = {
+    3: 'ممتاز! أنت خبير في القيمة المنزلية 🏆',
+    2: 'جيد جدًا! تدرّب قليلًا لتصبح بطلًا 💪',
+    1: 'بداية طيبة، حاول مرة أخرى لتتحسن 🙂',
+    0: 'لا بأس، راجع المنازل وحاول من جديد 🔄'
+  };
+  document.getElementById('resultSub').textContent = messages[stars];
+}
+</script>
+</body>
+</html>
