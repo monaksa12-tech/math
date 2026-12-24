@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عالم المكعبات الرياضي</title>
+<meta name="claude:search" content="لعبة مكعبات ثلاثية الأبعاد لمراجعة رياضيات الصف الثالث الابتدائي. يضغط الطالب صناديق الكنز ويجيب عن الأسئلة ليبني بيتًا.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%}
+body{overflow:hidden;background:#8fd0f4;font-family:Tajawal,Tahoma,sans-serif;color:#2b1d10}
+#world{display:block;width:100%;height:100%;touch-action:none}
+.panel{background:#f7e9c6;border:4px solid #5a3a1c;box-shadow:inset 0 0 0 3px #c99a55}
+#hud{position:fixed;top:0;left:0;right:0;margin:8px;margin-top:calc(8px + env(safe-area-inset-top,0px));padding:8px 14px;display:flex;justify-content:space-between;font-weight:800}
+#veil{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0005;padding:16px}
+#veil[hidden]{display:none}
+#card{width:100%;max-width:400px;padding:18px;text-align:center;max-height:100%;overflow:auto}
+h1,h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;margin-bottom:10px}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+button{font:800 1.2rem Tajawal,Tahoma,sans-serif;padding:12px;background:#5da63a;color:#fff;border:3px solid #2f5a1c;box-shadow:0 4px 0 #2f5a1c;cursor:pointer}
+button.no{background:#b9402f}
+button:focus-visible{outline:4px solid #1d4ed8}
+#msg{min-height:1.6em;margin-top:10px;font-weight:800}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="hud" class="panel"><span id="gems"></span><span id="hearts"></span></div>
+<div id="pad" dir="ltr" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,64px);gap:8px;touch-action:none;user-select:none;-webkit-user-select:none"><button data-k="ArrowUp" aria-label="للأمام" style="grid-column:2">▲</button><button data-k="ArrowLeft" aria-label="يسار" style="grid-column:1">◀</button><button data-k="ArrowDown" aria-label="للخلف">▼</button><button data-k="ArrowRight" aria-label="يمين">▶</button></div>
+<div class="panel" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(68px + env(safe-area-inset-top,0px));padding:6px 12px;font-weight:800;white-space:nowrap">تصميم: منى المطيري</div>
+<div id="veil"><div id="card" class="panel"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),mix=a=>a.sort(()=>Math.random()-.5);
+const near=(c,s)=>mix([c,c+s,c-s>=0?c-s:c+3*s,c+2*s]).map(v=>[ar(v),v===c]);
+const Q=[
+()=>{const a=R(125,587),b=R(116,398);return['ما ناتج '+ar(a)+' + '+ar(b)+' ؟',near(a+b,10)]},
+()=>{const a=R(500,987),b=R(115,489);return['ما ناتج '+ar(a)+' − '+ar(b)+' ؟',near(a-b,10)]},
+()=>{const a=R(2,5),b=R(2,9);return['ما ناتج '+ar(a)+' × '+ar(b)+' ؟',near(a*b,a)]},
+()=>{const d=mix([1,2,3,4,5,6,7,8,9]),n=d[0]*100+d[1]*10+d[2];return['ما القيمة المنزلية للرقم '+ar(d[0])+' في العدد '+ar(n)+' ؟',mix([d[0]*100,d[0]*10,d[0],d[0]*1000]).map(v=>[ar(v),v===d[0]*100])]},
+()=>{let n=R(12,98);if(n%10==5)n++;return['قرّب العدد '+ar(n)+' إلى أقرب عشرة',near(Math.round(n/10)*10,10)]}
+];
+let gems,hearts,busy=true,boxes=[];
+const canvas=$('world'),ren=new THREE.WebGLRenderer({canvas,antialias:true});
+const scene=new THREE.Scene();scene.background=new THREE.Color('#8fd0f4');
+const cam=new THREE.PerspectiveCamera(50,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x665544,.9));
+const sun=new THREE.DirectionalLight(0xffffff,.5);sun.position.set(5,10,3);scene.add(sun);
+function tex(base,top){const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');
+for(let x=0;x<8;x++)for(let y=0;y<8;y++){g.fillStyle=top&&y<2?top:base;g.fillRect(x,y,1,1);g.fillStyle=`rgba(0,0,0,${Math.random()*.22})`;g.fillRect(x,y,1,1)}
+const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return new THREE.MeshLambertMaterial({map:t})}
+const grass=tex('#5da63a'),dirt=tex('#8a5a34'),side=tex('#8a5a34','#5da63a'),wood=tex('#b9864b'),trunk=tex('#6b4423'),leaf=tex('#2f7d32'),roof=tex('#b9402f'),chest=tex('#f2c12e','#8a5a12');
+const geo=new THREE.BoxGeometry(1,1,1);
+function cube(m,x,y,z){const c=new THREE.Mesh(geo,m);c.position.set(x,y,z);scene.add(c);return c}
+for(let x=-6;x<=6;x++)for(let z=-6;z<=6;z++){if(x*x+z*z>44)continue;cube([side,side,grass,dirt,side,side],x,0,z);if(x*x+z*z<28)cube(dirt,x,-1,z)}
+[[-5,-2],[4,-4],[5,2]].forEach(([x,z])=>{for(let y=1;y<4;y++)cube(trunk,x,y,z);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)cube(leaf,x+i,4,z+j);cube(leaf,x,5,z)});
+const house=[];
+[[-1,-1],[0,-1],[1,-1],[1,0]].forEach(([x,z])=>house.push([wood,x,1,z]));
+[[-1,0],[-1,-1],[1,-1]].forEach(([x,z])=>house.push([wood,x,2,z]));
+[[-1,-1],[0,-1],[1,-1]].forEach(([x,z])=>house.push([roof,x,3,z]));
+let built=[];
+const spots=[[-4,1],[-3,4],[0,5],[3,4],[4,0],[2,-3],[-1,-5],[-3,-3],[-2,2],[2,2]];
+const boy=new THREE.Group();scene.add(boy);
+function part(c,w,h,d,x,y,z,p=boy){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);p.add(m);return m}
+part('#3b3f8f',.22,.5,.25,-.13,.25,0);part('#3b3f8f',.22,.5,.25,.13,.25,0);
+part('#d9482f',.55,.6,.3,0,.8,0);part('#f0bc8c',.55,.5,.5,0,1.36,0);
+part('#f2b91e',.6,.18,.56,0,1.68,0);part('#f2b91e',.4,.06,.22,0,1.61,.36);
+part('#222222',.09,.09,.02,-.13,1.39,.26);part('#222222',.09,.09,.02,.13,1.39,.26);part('#8a3b2a',.2,.05,.02,0,1.22,.26);
+part('#f0bc8c',.17,.55,.22,.37,.8,0);
+const arm=new THREE.Group();arm.position.set(-.37,1.05,0);boy.add(arm);
+part('#f0bc8c',.17,.55,.22,0,-.25,0,arm);part('#8a5a34',.08,.08,.7,0,-.5,.35,arm);part('#9fd8e0',.12,.5,.14,0,-.5,.7,arm);
+let job,goal,bits=[];
+const held=new Set(),solid=new Set(['-1,-1','0,-1','1,-1','1,0','-1,0','-5,-2','4,-4','5,2']);
+document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(k)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held.delete(k);b.oncontextmenu=e=>e.preventDefault()});
+addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))held.add(e.key)});addEventListener('keyup',e=>held.delete(e.key));addEventListener('blur',()=>held.clear());
+function smash(box){scene.remove(box);
+for(let i=0;i<18;i++){const b=cube(chest,box.position.x,box.position.y,box.position.z);b.scale.setScalar(.22);b.userData.v=[Math.random()*.12-.06,Math.random()*.15,Math.random()*.12-.06,50];bits.push(b)}}
+function work(t){bits=bits.filter(b=>{const v=b.userData.v;b.position.x+=v[0];b.position.y+=v[1];b.position.z+=v[2];v[1]-=.008;if(--v[3]>0)return true;scene.remove(b);return false});
+if(busy)return;const p=boy.position;
+if(job){job.t0=job.t0||t;const s=t-job.t0;const n=Math.floor(s/400);if(n<3&&job.n!==n){job.n=n;tone(150,.1,'square',.18,.2)}if(s<1200)arm.rotation.x=-Math.abs(Math.sin(s/400*Math.PI))*2;else{const b=job.box;job=null;arm.rotation.x=0;smash(b);tune([220,140,90],'sawtooth');busy=true;setTimeout(()=>ask(b),600)}return}
+const f=held.has('ArrowUp')-held.has('ArrowDown'),r=held.has('ArrowRight')-held.has('ArrowLeft');
+let dx=r*Math.cos(yaw)-f*Math.sin(yaw),dz=-r*Math.sin(yaw)-f*Math.cos(yaw);
+if(f||r)goal=null;else if(goal){dx=goal.position.x-p.x;dz=goal.position.z-p.z}
+const len=Math.hypot(dx,dz);p.y=.5;
+if(len){const nx=p.x+dx/len*.07,nz=p.z+dz/len*.07;boy.rotation.y=Math.atan2(dx,dz);
+if(nx*nx+nz*nz<42&&(goal||!solid.has(Math.round(nx)+','+Math.round(nz)))){p.x=nx;p.z=nz;if(t-stepAt>280){stepAt=t;tone(90,.07,'triangle',0,.25)}p.y=.5+Math.abs(Math.sin(t/90))*.12}}
+for(const b of boxes){const ex=b.position.x-p.x,ez=b.position.z-p.z,d=Math.hypot(ex,ez);if(d>1.6)b.userData.skip=false;else if(d<1.05&&!b.userData.skip){job={box:b};goal=null;boy.rotation.y=Math.atan2(ex,ez);break}}}
+let ac,mute=false,stepAt=0;
+const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}};
+['pointerdown','pointerup','keydown'].forEach(n=>addEventListener(n,wake,true));
+function tone(f,dur,type='square',when=0,vol=.12){if(!ac||mute)return;const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,a);g.gain.exponentialRampToValueAtTime(.001,a+dur);o.connect(g);g.connect(ac.destination);o.start(a);o.stop(a+dur)}
+const tune=(list,type)=>list.forEach((f,i)=>tone(f,.2,type,i*.13));
+const mb=document.createElement('button');mb.textContent='🔊';mb.setAttribute('aria-label','كتم الصوت أو تشغيله');mb.style.cssText='position:fixed;left:8px;top:calc(68px + env(safe-area-inset-top,0px));padding:6px 12px';mb.onclick=()=>{mute=!mute;mb.textContent=mute?'🔇':'🔊'};document.body.insertBefore(mb,$('veil'));
+function hud(){$('gems').textContent='💎 '+ar(gems)+' من '+ar(10);$('hearts').textContent='❤️'.repeat(hearts)}
+function show(html){held.clear();$('card').innerHTML=html;$('veil').hidden=false;busy=true}
+function hide(){$('veil').hidden=true;busy=false}
+function start(){boxes.concat(built,bits).forEach(b=>scene.remove(b));built=[];bits=[];job=null;goal=null;held.clear();boy.position.set(1,.5,3);boy.rotation.y=.5;
+boxes=spots.map(([x,z],i)=>{const b=cube(chest,x,1,z);b.userData.q=i%5;return b});gems=0;hearts=3;hud()}
+function end(win){if(win)tune([523,659,784,1047,784,1047],'square');show(`<h2>${win?'مبروك يا بطل! 🏆':'انتهت القلوب'}</h2><p>${win?'بنيت البيت وجمعت كل الجواهر':'جمعت '+ar(gems)+' من الجواهر، حاول مرة ثانية'}</p><p style="margin-top:14px"><button id="go">العب من جديد</button></p>`);$('go').onclick=()=>{start();hide()}}
+function ask(box){const[q,o]=Q[box.userData.q]();show(`<h2>${q}</h2><div id="opts"></div><p id="msg" aria-live="polite"></p>`);
+let done=false;o.forEach(([t,ok])=>{const b=document.createElement('button');b.textContent=t;$('opts').append(b);b.onclick=()=>{if(done)return;done=true;
+if(ok){boxes.splice(boxes.indexOf(box),1);gems++;if(house[gems-1])built.push(cube(...house[gems-1]));$('msg').textContent='أحسنت! +١ 💎';tune([523,659,784],'square')}
+else{hearts--;b.className='no';tune([300,200],'sawtooth');[...$('opts').children][o.findIndex(a=>a[1])].style.outline='4px solid #1d4ed8';$('msg').textContent='الجواب الصحيح محدد، حاول في صندوق آخر'}
+hud();setTimeout(()=>{if(!ok){scene.add(box);box.userData.skip=true}!boxes.length?end(true):!hearts?end(false):hide()},ok?900:2200)}})}
+let yaw=.5,dist=8,far=false,drag,pts=new Map(),gap=0;
+canvas.onpointerdown=e=>{pts.set(e.pointerId,e.clientX);canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,m:0}};
+canvas.onpointermove=e=>{if(!pts.has(e.pointerId))return;const d=e.clientX-pts.get(e.pointerId);pts.set(e.pointerId,e.clientX);drag.m+=Math.abs(d);
+if(pts.size>1){const[a,b]=[...pts.values()],g=Math.abs(a-b);if(gap)dist=Math.min(16,Math.max(5,dist-(g-gap)*.05));gap=g}else yaw-=d*.008};
+canvas.onpointercancel=e=>{pts.delete(e.pointerId);gap=0};
+canvas.onpointerup=e=>{pts.delete(e.pointerId);gap=0;if(busy||drag.m>10)return;
+const r=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();
+ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);
+const hit=ray.intersectObjects(scene.children)[0];if(hit&&boxes.includes(hit.object)){goal=hit.object;goal.userData.skip=false}};
+canvas.onwheel=e=>dist=Math.min(16,Math.max(5,dist+e.deltaY*.01));
+const vb=document.createElement('button');vb.textContent='🗺️';vb.setAttribute('aria-label','تبديل المنظر');vb.style.cssText='position:fixed;right:8px;top:calc(68px + env(safe-area-inset-top,0px));padding:6px 12px';vb.onclick=()=>far=!far;document.body.insertBefore(vb,$('veil'));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(t){const w=canvas.clientWidth,h=canvas.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+const d=(far?21:dist)*Math.max(1,.6*h/w),c=far?{x:0,z:0}:boy.position;cam.position.set(c.x+Math.sin(yaw)*d*.85,d*(far?.65:.5),c.z+Math.cos(yaw)*d*.85);cam.lookAt(c.x,1,c.z);
+if(!still)boxes.forEach((b,i)=>b.position.y=1.1+Math.sin(t/400+i)*.1);
+work(t);ren.render(scene,cam);requestAnimationFrame(loop)}
+start();requestAnimationFrame(loop);
+show('<h1>عالم المكعبات: مراجعة ثالث</h1><p style="font-weight:800;margin-bottom:8px">تصميم: منى المطيري</p><p>حرّك الولد بالأسهم إلى الصناديق الذهبية. اهدم الصندوق وأجب لتجمع الجواهر وتبني بيتك.</p><p style="margin-top:14px"><button id="go">ابدأ المغامرة</button></p>');
+$('go').onclick=hide;
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كنوز المكعبات</title>
+<meta name="claude:search" content="لعبة رياضيات عربية للصف الأول بأسلوب عالم المكعبات. يحرّك الطفل ولدًا في خريطة، ويفتح الصناديق بالإجابة عن أسئلة الجمع والطرح والعد والمقارنة.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#bfe6ff;--ink:#17324d;--card:#fff;--line:#17324d;--gold:#ffc83d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f2238;--ink:#eaf4ff;--card:#1b3350;--line:#8fb8e0}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f2238;--ink:#eaf4ff;--card:#1b3350;--line:#8fb8e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Baloo Bhaijaan 2',Tahoma,sans-serif;text-align:center}
+main{max-width:900px;margin:auto;padding:4px}
+h1{margin:0;font-size:1.6rem}
+#hud{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:800;padding:2px 6px}
+canvas{width:min(100%,max(340px,calc(100vh - 270px)));margin:auto;border:4px solid var(--line);aspect-ratio:1;background:#8fd0ff;display:block;touch-action:none}
+#pad{display:grid;grid-template-columns:repeat(3,70px);grid-template-rows:repeat(2,60px);gap:6px;justify-content:center;margin-top:8px;direction:ltr;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;font-weight:800;color:var(--ink);background:var(--card);border:3px solid var(--line);border-bottom-width:7px;border-radius:6px;font-size:1.5rem;cursor:pointer}
+button:focus-visible{outline:4px solid var(--gold)}
+#u{grid-area:1/2}#h{grid-area:1/3;background:var(--gold);color:#17324d}#l{grid-area:2/1}#d{grid-area:2/2}#r{grid-area:2/3}
+#modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:14px;z-index:2}
+#box{background:var(--card);border:5px solid var(--gold);padding:14px;width:100%;max-width:380px}
+#q{font-size:1.7rem;font-weight:800;margin:4px}
+#pic{font-size:1.7rem;line-height:1.5}
+#ans{display:flex;gap:10px;justify-content:center;margin-top:10px}
+#ans button{min-width:90px;font-size:2rem}
+#msg{min-height:1.8em;font-size:1.2rem;font-weight:800}
+html,body{height:100%;overflow:hidden}
+#c{pointer-events:auto;touch-action:none;z-index:-1;position:fixed;inset:0;width:100%;height:100%;border:0;aspect-ratio:auto;margin:0}
+main{position:fixed;inset:0;max-width:none;padding:env(safe-area-inset-top,0px) 8px env(safe-area-inset-bottom,0px);display:flex;flex-direction:column;pointer-events:none}
+h1,h1+div,#hud,main p{background:var(--card);margin:2px auto;padding:0 12px;border-radius:6px}
+h1{font-size:1.2rem}h1+div{font-size:.85rem}#hud{gap:24px}
+#pad{margin:auto auto 0;pointer-events:auto}
+main p{font-size:.95rem;margin-bottom:6px}
+#u,#l,#d,#r{display:none}
+#pad #h{grid-area:1/2}
+#pad{grid-template-rows:60px}
+</style>
+</head>
+<body>
+<main>
+<h1>كنوز المكعبات</h1>
+<div style="font-weight:800;line-height:1.5">مدرسة المنذري للطفولة المبكرة<br>تصميم: منى المطيري</div>
+<div id="hud"><span id="chests"></span><span id="stars"></span></div>
+<canvas id="c" width="352" height="352" aria-label="خريطة اللعبة"></canvas>
+<div id="pad"><button id="u" aria-label="فوق">▲</button><button id="h" aria-label="اكسر">⛏️</button><button id="l" aria-label="يسار">◀</button><button id="d" aria-label="تحت">▼</button><button id="r" aria-label="يمين">▶</button></div>
+<p>المس الأرض للمشي، وعند الصندوق اضغط ⛏️ ٣ مرات</p>
+</main>
+<div id="modal" role="dialog" aria-modal="true"><div id="box"><div id="q"></div><div id="pic"></div><div id="ans"></div><div id="msg" aria-live="polite"></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const MAP=["TTTTTTTTTTT","TC...T...CT","T.TT...TT.T","T...C.....T","TWW.TTT.C.T","TWW.......T","T...T.C.T.T","T.C.T...T.T","T.........T","TC..WWW..CT","TTTTTTTTTTT"];
+const $=id=>document.getElementById(id),T=THREE;
+const num=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let p,chests,stars,busy,order,held,timer;
+function reset(){if(chests)chests.forEach(c=>scene.remove(c.mesh));p={x:5,y:8,dx:5,dy:8};stars=0;busy=false;chests=[];
+MAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=='C')chests.push({x,y,open:false})}));
+chests.forEach(c=>c.mesh=chestMesh(c));order=[0,1,2,3,4,5,0,1].sort(()=>Math.random()-.5);hud()}
+function hud(){$('chests').textContent='الصناديق '+num(chests.filter(c=>c.done).length)+' من '+num(chests.length);$('stars').textContent='⭐ '+num(stars)}
+function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new T.Scene();scene.background=new T.Color('#8fd0ff');
+const cam=new T.PerspectiveCamera(50,1,.1,100);
+function fit(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:50;cam.updateProjectionMatrix()}
+fit();addEventListener('resize',fit);
+scene.add(new T.HemisphereLight('#ffffff','#557744',.85));const sun=new T.DirectionalLight('#ffffff',.5);sun.position.set(4,10,6);scene.add(sun);
+const geo=new T.BoxGeometry(1,1,1),mats={},mat=c=>mats[c]=mats[c]||new T.MeshLambertMaterial({color:c});
+function box(par,c,w,h,d,x,y,z){const m=new T.Mesh(geo,mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);par.add(m);return m}
+MAP.forEach((r,z)=>[...r].forEach((c,x)=>{
+if(c=='W'){box(scene,'#3f9be0',1,.8,1,x,-.55,z);return}
+box(scene,(x+z)%2?'#63b84a':'#70c956',1,.3,1,x,-.15,z);box(scene,'#8a5a32',1,.7,1,x,-.65,z);
+if(c=='T'){box(scene,'#7a5230',.3,.8,.3,x,.4,z);box(scene,'#2f7d32',.9,.6,.9,x,1,z);box(scene,'#3f9b40',.5,.4,.5,x,1.5,z)}}));
+const boy=new T.Group();scene.add(boy);
+function limb(c,x,y,h){const j=new T.Group();j.position.set(x,y,0);box(j,c,.14,h,.16,0,-h/2,0);boy.add(j);return j}
+const legL=limb('#27408b',-.09,.38,.38),legR=limb('#27408b',.09,.38,.38),armL=limb('#f2bd8e',-.26,.74,.36),armR=limb('#f2bd8e',.26,.74,.36);
+box(boy,'#e8483f',.38,.38,.22,0,.57,0);box(boy,'#f2bd8e',.42,.38,.38,0,.96,0);box(boy,'#3a2414',.46,.12,.42,0,1.18,0);box(boy,'#3a2414',.46,.3,.08,0,1.03,-.19);
+box(boy,'#22140a',.07,.07,.02,-.1,.98,.2);box(boy,'#22140a',.07,.07,.02,.1,.98,.2);box(boy,'#a8483a',.14,.04,.02,0,.86,.2);
+box(armR,'#8a5a32',.07,.07,.5,0,-.36,.2);box(armR,'#7fe3e0',.1,.46,.1,0,-.36,.46);box(armR,'#7fe3e0',.1,.1,.16,0,-.16,.4);box(armR,'#7fe3e0',.1,.1,.16,0,-.56,.4);
+let bits=[],swing=0;
+function chestMesh(c){const m=new T.Group();m.position.set(c.x,0,c.y);box(m,'#b5752f',.75,.42,.55,0,.21,0);box(m,'#8a5520',.79,.2,.59,0,.52,0);box(m,'#ffc83d',.14,.2,.04,0,.4,.31);scene.add(m);return m}
+function smash(c){swing=1;setTimeout(()=>{scene.remove(c.mesh);beep([150,110,90]);
+for(let i=0;i<28;i++){const m=box(scene,['#b5752f','#8a5520','#ffc83d'][i%3],.16,.16,.16,c.x+Math.random()*.6-.3,.2+Math.random()*.4,c.y+Math.random()*.5-.25);
+bits.push({m,vx:(Math.random()-.5)*.09,vy:.07+Math.random()*.1,vz:(Math.random()-.5)*.09,life:60})}},180)}
+function draw(){
+p.dx+=(p.x-p.dx)*.25;p.dy+=(p.y-p.dy)*.25;
+const walk=Math.abs(p.x-p.dx)+Math.abs(p.y-p.dy)>.06?Math.sin(Date.now()/60)*.7:0;
+legL.rotation.x=walk;legR.rotation.x=-walk;armL.rotation.x=-walk;
+armR.rotation.x=swing>0?-2.4*Math.sin(swing*Math.PI):walk;if(swing>0)swing-=.05;
+boy.position.set(p.dx,0,p.dy);
+bits=bits.filter(b=>{b.vy-=.008;b.m.position.x+=b.vx;b.m.position.y=Math.max(.08,b.m.position.y+b.vy);b.m.position.z+=b.vz;b.m.rotation.x+=.2;if(--b.life>0)return true;scene.remove(b.m);return false});
+cam.position.set(p.dx,5,p.dy+4.6);cam.lookAt(p.dx,.3,p.dy-.4);
+R.render(scene,cam);requestAnimationFrame(draw)}
+let ac;function beep(list){try{ac=ac||new AudioContext();list.forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.value=.05;o.connect(v).connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.11)})}catch(e){}}
+function make(t){let a,b,q,v,pic='';
+if(t==0){a=rnd(1,9);b=rnd(1,10-a);v=a+b;q=`${num(a)} + ${num(b)} = ؟`;pic='🍎'.repeat(a)+' ➕ '+'🍎'.repeat(b)}
+if(t==1){a=rnd(3,10);b=rnd(1,a-1);v=a-b;q=`${num(a)} − ${num(b)} = ؟`}
+if(t==2){v=rnd(3,10);q='كم نجمة؟';pic='⭐'.repeat(v)}
+if(t==3){a=rnd(1,17);v=a+2;q=`أكمل: ${num(a)} ، ${num(a+1)} ، ؟`}
+if(t==4){const s=new Set();while(s.size<3)s.add(rnd(1,20));v=Math.max(...s);return{q:'أي عدد هو الأكبر؟',pic,v,o:[...s]}}
+if(t==5){a=rnd(1,8);v=rnd(1,10-a);q=`${num(a)} + ؟ = ${num(a+v)}`}
+const s=new Set([v]);while(s.size<3){const n=v+rnd(-3,3);if(n>=0)s.add(n)}
+return{q,pic,v,o:[...s].sort(()=>Math.random()-.5)}}
+function ask(c,i){busy=true;stop();const Q=make(order[i]);let tries=0;
+$('q').textContent=Q.q;$('pic').textContent=Q.pic;$('msg').textContent='';$('ans').innerHTML='';
+Q.o.forEach(n=>{const b=document.createElement('button');b.textContent=num(n);b.onclick=()=>{
+if(c.done)return;
+if(n==Q.v){c.done=true;stars+=tries?1:2;hud();beep([523,659,784]);$('msg').textContent='أحسنت يا بطل! 🎉';setTimeout(()=>{finish()},1000)}
+else{tries++;b.disabled=true;b.style.opacity=.35;beep([200,160]);$('msg').textContent='حاول مرة ثانية 💪'}};$('ans').append(b)});
+$('modal').style.display='grid'}
+function finish(){if(chests.some(c=>!c.done)){$('modal').style.display='none';busy=false;return}
+$('modal').style.display='grid';$('q').textContent='🏆 فتحت كل الصناديق!';$('pic').textContent='';$('msg').textContent='نجومك '+num(stars)+' من '+num(chests.length*2);
+const b=document.createElement('button');b.textContent='العب مرة ثانية';b.onclick=()=>{reset();$('modal').style.display='none'};$('ans').innerHTML='';$('ans').append(b)}
+function move(x,y){if(busy)return;boy.rotation.y=Math.atan2(x,y);const nx=p.x+x,ny=p.y+y;
+if('TW'.includes(MAP[ny][nx])||chests.some(c=>c.x==nx&&c.y==ny&&!c.open))return;p.x=nx;p.y=ny}
+function hit(){if(busy)return;swing=1;
+const near=chests.filter(c=>!c.open&&Math.abs(c.x-p.x)+Math.abs(c.y-p.y)==1);
+const f=boy.rotation.y,c=near.find(c=>c.x-p.x==Math.round(Math.sin(f))&&c.y-p.y==Math.round(Math.cos(f)))||near[0];
+if(!c){beep([120]);return}
+boy.rotation.y=Math.atan2(c.x-p.x,c.y-p.y);c.hits=(c.hits||0)+1;beep([180+c.hits*40]);
+c.mesh.scale.setScalar(1-c.hits*.08);
+if(c.hits<3)return;
+busy=true;stop();c.open=true;smash(c);setTimeout(()=>ask(c,chests.indexOf(c)),900)}
+function stop(){clearInterval(timer)}
+function start(d){stop();move(...d);if(!busy)timer=setInterval(()=>move(...d),170)}
+const dirs={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+for(const k in dirs){const b=$(k);b.onpointerdown=e=>{e.preventDefault();start(dirs[k])};b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.onclick=e=>{if(!e.detail)move(...dirs[k])};b.oncontextmenu=e=>e.preventDefault()}
+$('h').onclick=hit;
+addEventListener('keydown',e=>{if(e.code=='Space'){e.preventDefault();hit();return}const k={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(k){e.preventDefault();move(...dirs[k])}});
+addEventListener('blur',stop);
+$('c').onpointerdown=e=>{e.preventDefault();const x=e.clientX-innerWidth/2,y=e.clientY-innerHeight/2;start(Math.abs(x)>Math.abs(y)?dirs[x>0?'r':'l']:dirs[y>0?'d':'u'])};
+addEventListener('pointerup',stop);addEventListener('pointercancel',stop);
+reset();draw();
+</script>
+</body>
+</html>
