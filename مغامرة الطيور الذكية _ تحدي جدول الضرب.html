@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>مغامرة الطيور الذكية | تحدي جدول الضرب</title>
+<meta name="claude:search" content="لعبة تعليمية عربية للصف الثالث الابتدائي عن جدول الضرب (كل الجداول) بأسلوب المقلاع والطيور. يجيب الطالب عن ١٢ سؤالًا في أربع مراحل ثم يسحب الطائر ويطلقه لهدم الحصون بفيزياء حقيقية، مع نقاط ونجوم وشهادة.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Tahoma,'Segoe UI',Arial,sans-serif;background:#7ec8f0;color:#1d2b4a;min-height:100vh}
+.scr{display:none;max-width:1000px;margin:0 auto;padding:12px;text-align:center}.scr.on{display:block}
+h1{font-size:clamp(28px,6vw,52px);margin:8px 0;color:#d84315;text-shadow:2px 3px 0 #fff}
+h2{margin:6px 0}.sub{font-size:clamp(18px,3.5vw,28px);color:#1565c0;font-weight:bold}
+button{font:inherit;font-weight:bold;font-size:clamp(16px,3vw,22px);padding:10px 22px;margin:5px;border:0;border-radius:16px;background:#ff9800;color:#fff;box-shadow:0 5px 0 #c66900;cursor:pointer;min-height:48px}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #c66900}button.g{background:#43a047;box-shadow:0 5px 0 #2e7d32}button.b{background:#1e88e5;box-shadow:0 5px 0 #0d5ea8}button.r{background:#e53935;box-shadow:0 5px 0 #a02020}
+button:disabled{opacity:.5}
+.card{background:#fffbe8;border:4px solid #fff;border-radius:22px;padding:14px;box-shadow:0 8px 0 rgba(0,0,0,.15);margin:10px auto;max-width:700px}
+input{font:inherit;font-size:22px;padding:10px;border-radius:12px;border:3px solid #1e88e5;text-align:center;width:min(320px,90%)}
+.big{font-size:clamp(60px,14vw,110px);letter-spacing:6px}
+.ol{text-align:right;font-size:clamp(17px,3vw,23px);line-height:1.9}
+.map{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.st{width:44%;min-width:200px;background:#fffbe8;border-radius:20px;padding:12px;border:4px solid #fff;cursor:pointer}.st.lock{filter:grayscale(1);opacity:.6;cursor:not-allowed}
+.st b{font-size:22px}.st .e{font-size:44px}
+#hud{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:clamp(12px,2.4vw,17px);font-weight:bold}
+#hud span{background:#fffbe8;border-radius:12px;padding:4px 9px;border:2px solid #fff}
+#pb{height:14px;background:#fff8;border-radius:9px;margin:6px 0;overflow:hidden}#pbi{height:100%;width:0;background:linear-gradient(90deg,#ffd600,#ff9800);transition:width .5s}
+.wrap{position:relative;touch-action:pan-y;user-select:none}
+#cv{width:100%;height:auto;display:block;border-radius:18px;border:4px solid #fff;touch-action:none;background:#8fd3f4}
+#qp{position:absolute;top:6px;left:6px;right:6px;background:#fffbe8ee;border-radius:16px;padding:8px;border:3px solid #ffb300;max-height:62%;overflow:auto}
+#qp.h{display:none}#qt{font-size:clamp(16px,3.4vw,26px);font-weight:bold;margin:2px}
+#vis{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:clamp(11px,2vw,16px)}
+.grp{display:grid;grid-template-columns:repeat(3,1fr);background:#ffe9a8;border:2px dashed #e69500;border-radius:8px;padding:3px;line-height:1.1;text-align:center}
+.tag{grid-column:1/4;background:#fff;border-radius:6px;font-size:.9em}
+#os button{min-width:90px;background:#1e88e5;box-shadow:0 5px 0 #0d5ea8;margin:3px;padding:8px 16px}#os button.ok{background:#43a047}#os button.no{background:#e53935;animation:sk .4s}
+@keyframes sk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+bdi{unicode-bidi:isolate}
+#ts{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:clamp(18px,4vw,32px);font-weight:bold;color:#fff;text-shadow:2px 2px 0 #d84315,-2px -2px 0 #d84315;pointer-events:none;opacity:0;transition:opacity .3s}
+#nx{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:none}
+#hint{font-size:clamp(14px,2.6vw,20px);color:#6a1b9a;min-height:24px;font-weight:bold}
+#md{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:9}#md.on{display:flex}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:8;animation:fl 3s linear forwards;pointer-events:none}
+@keyframes fl{to{transform:translateY(110vh) rotate(720deg)}}
+.stars{font-size:44px}.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.kv{background:#fff;border-radius:12px;padding:6px 12px;font-size:18px}
+#cert{background:#fffdf0;border:10px double #d4a017;border-radius:16px;padding:18px;margin:10px auto;max-width:720px}
+.rv{text-align:right;background:#fff;border-radius:12px;padding:8px;margin:6px 0;font-size:17px}
+.float{animation:fa 5s ease-in-out infinite;display:inline-block}@keyframes fa{50%{transform:translateY(-12px)}}
+@media print{body{background:#fff}.scr,.cf{display:none!important}#fin{display:block!important}#fin>*{display:none}#fin #cert{display:block}.np{display:none!important}}
+</style></head><body>
+
+<div class="scr on" id="s0"><div class="np">
+<div class="big float">🐦🐤🦜</div>
+<h1>مغامرة الطيور الذكية</h1><div class="sub">تحدي جدول الضرب</div>
+<div class="card" style="font-size:19px">استعد أيها البطل! لقد استولت الوحوش المشاغبة 👾 على نجوم الرياضيات. أجب عن أسئلة جدول الضرب، وأطلق طيورك الذكية، وحطّم الحصون، واستعد جميع النجوم!</div>
+<input id="nm" placeholder="اسم الطالب (اختياري)" maxlength="30"><br>
+<button class="g" onclick="startAdv()">ابدأ المغامرة 🚀</button><button class="b" onclick="show('s1')">طريقة اللعب</button><br>
+<button onclick="togSnd(this)">🔊 المؤثرات: تعمل</button><button id="fsb" onclick="fs()">⛶ ملء الشاشة</button>
+<div style="margin-top:14px;font-size:clamp(18px,3.5vw,26px);font-weight:bold;color:#6a1b9a">✨ تنفيذ المعلمة منى المطيري ✨</div>
+</div></div>
+
+<div class="scr" id="s1"><h2>طريقة اللعب</h2><div class="card ol">
+١. اقرأ السؤال بعناية.<br>٢. اختر الإجابة الصحيحة من بين ثلاثة خيارات.<br>٣. احصل على طائر عند الإجابة الصحيحة 🐦<br>٤. اسحب الطائر إلى الخلف بإصبعك أو الفأرة.<br>٥. حدد زاوية الإطلاق وقوته (النقاط تُظهر المسار).<br>٦. حرر الطائر ليطير نحو الحصن.<br>٧. حطّم الحواجز واستعد النجوم ⭐<br>٨. أكمل المراحل الأربع لتصبح بطل الضرب في ٩ 🏆</div>
+<button class="g" onclick="startAdv()">هيا نبدأ</button><button class="b" onclick="show('s0')">رجوع</button></div>
+
+<div class="scr" id="s2"><h2>🗺️ خريطة المغامرة</h2><div class="map" id="mp"></div>
+<button class="b" onclick="show('s0')">الصفحة الرئيسية</button><button class="r" onclick="askRestart()">🔄 إعادة اللعبة</button></div>
+
+<div class="scr" id="s3" style="max-width:1100px;padding:6px">
+<div id="hud"></div><div id="pb"><div id="pbi"></div></div>
+<div class="wrap"><canvas id="cv" width="900" height="500"></canvas>
+<div id="qp"><div id="qt"></div><div id="vis"></div><div id="os"></div></div>
+<div id="ts"></div><button id="nx" class="g" onclick="nextQ()">السؤال التالي ◀</button></div>
+<div id="hint"></div>
+<div><button onclick="doHint()">💡 تلميح</button><button id="pz" onclick="togPause()">⏸ إيقاف</button><button onclick="togSnd(this,1)" id="sb">🔊</button><button class="b" onclick="toMap()">🗺 الخريطة</button><button id="rt" onclick="retarget()">🎯 إعادة التصويب</button><button class="r" onclick="askRestart()">🔄 إعادة اللعبة</button></div></div>
+
+<div class="scr" id="s4"><div class="big">🎉⭐🎉</div><h2>أحسنت! لقد حررت نجوم المرحلة</h2><div class="card"><h2 id="sn"></h2><div class="stars" id="ss"></div><div id="sx" class="row"></div></div>
+<button class="g" id="snx" onclick="afterStage()">المرحلة التالية</button><button onclick="startStage(st,true)">إعادة المرحلة</button><button class="b" onclick="toMap()">خريطة المغامرة</button></div>
+
+<div class="scr" id="fin"><div class="np"><div class="big">🏆🦜🪙</div>
+<h2>تهانينا! لقد أنهيت مغامرة الطيور الذكية وأصبحت بطل جدول الضرب!</h2>
+<div class="card"><div id="fr" class="row"></div></div></div>
+<div id="cert"><h2 style="color:#b8860b">🏅 شهادة بطل جدول الضرب 🏅</h2><p style="font-size:20px">تُمنح إلى: <b id="cn"></b></p><p>وذلك لإكمال مغامرة الطيور الذكية والمشاركة في تحديات جدول الضرب</p><div id="cr" class="row"></div><p style="font-size:30px">🐦🐤⭐🦜🐥</p><p id="cd"></p><p style="font-weight:bold;color:#6a1b9a">تنفيذ المعلمة منى المطيري</p></div>
+<div class="np"><div>للطباعة: استخدم Export ← PDF من أعلى الصفحة</div>
+<button class="g" onclick="restart()">العب مرة أخرى</button><button class="b" onclick="show('s0')">الصفحة الرئيسية</button><button onclick="review()">مراجعة الأسئلة</button></div></div>
+
+<div class="scr" id="rvw"><h2>مراجعة الأسئلة</h2><div id="rl"></div><button class="b" onclick="show('fin');fillFin()">رجوع للنتائج</button></div>
+<div id="md"><div class="card"><div id="mt" style="font-size:20px"></div><button class="r" id="my">نعم</button><button class="b" onclick="md.classList.remove('on')">لا</button></div></div>
+
+<script>
+const $=i=>document.getElementById(i),ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const fmt=s=>s.replace(/(?:[٠-٩]+|_+)(?:\s*[×=+]\s*(?:[٠-٩]+|_+))+/g,m=>'<bdi dir="ltr">'+m+'</bdi>').replace(/\n/g,'<br>');
+const Q0=[
+{s:0,q:'ما ناتج ٩ × ٢؟',o:['١٦','١٨','٢٠'],a:'١٨',h:'اجمع ٩ + ٩.',d:'سهل'},
+{s:0,q:'ما ناتج ٩ × ٤؟',o:['٣٦','٤٥','٢٧'],a:'٣٦',h:'عدّ تسعات أربع مرات.',d:'سهل'},
+{s:0,q:'ما العدد المناسب في الفراغ؟\n٩ × ٧ = ___',o:['٥٤','٧٢','٦٣'],a:'٦٣',h:'أضف ٩ إلى ناتج ٩ × ٦.',d:'سهل'},
+{s:1,q:'لدينا ٣ مجموعات، في كل مجموعة ٩ قطع. كم عدد القطع جميعها؟',o:['١٨','٢٧','٣٦'],a:'٢٧',h:'اجمع ٩ + ٩ + ٩.',d:'متوسط',v:[3,'🪙']},
+{s:1,q:'أي جملة ضرب تمثل ٥ مجموعات، في كل مجموعة ٩ قطع؟',o:['٥ × ٥','٩ × ٩','٥ × ٩'],a:'٥ × ٩',h:'حدد عدد المجموعات وعدد القطع في كل مجموعة.',d:'متوسط',v:[5,'🪙']},
+{s:1,q:'باع تاجر ٨ صناديق من عبوات المربى، في كل صندوق ٩ عبوات. كم عبوة باع التاجر؟',o:['٧٢ عبوة','٦٣ عبوة','٨١ عبوة'],a:'٧٢ عبوة',h:'أوجد ناتج ٨ × ٩.',d:'متوسط',v:[8,'🍯','📦']},
+{s:2,q:'أكمل النمط:\n٩، ١٨، ٢٧، ٣٦، ___',o:['٥٤','٤٥','٦٣'],a:'٤٥',h:'يزداد كل عدد عن العدد السابق بمقدار ٩.',d:'متوسط'},
+{s:2,q:'ما مجموع رقمي ناتج الضرب ٩ × ٦؟',o:['٩','٦','١٠'],a:'٩',h:'أوجد ناتج الضرب، ثم اجمع رقم الآحاد ورقم العشرات.',d:'متقدم'},
+{s:2,q:'عند ضرب العدد ٨ في ٩، ما رقم العشرات في الناتج؟',o:['٨','٦','٧'],a:'٧',h:'رقم العشرات يقل عن العامل المضروب في ٩ بواحد.',d:'متقدم'},
+{s:3,q:'يريد حمدان شراء ٦ علب ألوان، إذا كان ثمن العلبة الواحدة ٩ ريالات، فكم ريالًا سيدفع؟',o:['٤٥ ريالًا','٥٤ ريالًا','٦٣ ريالًا'],a:'٥٤ ريالًا',h:'اضرب عدد علب الألوان في ثمن العلبة الواحدة.',d:'متقدم',v:[6,'🖍️','🎨','٩ ريالات']},
+{s:3,q:'ما العدد المناسب في الفراغ؟\n___ × ٩ = ٨١',o:['٧','٨','٩'],a:'٩',h:'تذكر حقائق الضرب في ٩.',d:'متقدم'},
+{s:3,q:'عند ضرب العدد ٧ في ٩، يكون رقم العشرات في الناتج ٦، ومجموع رقمي الناتج يساوي ٩. فما الناتج؟',o:['٦٣','٦٩','٧٢'],a:'٦٣',h:'ما العدد الذي إذا أضفته إلى ٦ أصبح المجموع ٩؟',d:'التحدي الذهبي'}];
+const SN=[['وادي الطيور','🌳','سهل','#e53935'],['غابة المجموعات','🌲','متوسط','#1e88e5'],['قلعة الأنماط','🏰','متوسط إلى متقدم','#fdd835'],['حصن الكنز الذهبي','👑','متقدم','#8e24aa']];
+const LV=[
+[['w',620,380,20,60],['w',700,380,20,60],['w',610,360,120,20],['m',650,320,40,40],['m',540,400,40,40]],
+[['g',600,370,20,70],['g',720,370,20,70],['w',590,350,160,20],['m',640,310,40,40],['m',500,400,40,40],['w',780,400,20,40]],
+[['s',600,360,25,80],['s',700,360,25,80],['w',590,340,150,20],['g',620,280,20,60],['g',690,280,20,60],['w',610,260,100,20],['m',640,220,40,40],['m',650,300,40,40]],
+[['s',580,360,25,80],['s',700,360,25,80],['w',570,340,155,20],['g',600,280,20,60],['g',690,280,20,60],['w',590,260,130,20],['m',630,220,40,40],['m',640,300,40,40],['m',500,400,40,40],['t',770,400,40,40]]];
+const MT={w:{hp:70,c:'#d9a05b',e:'#8a5a2b'},g:{hp:35,c:'#bfe9f5',e:'#5fb0cc'},s:{hp:150,c:'#a5abb1',e:'#5f6368'},m:{hp:30},t:{hp:40}};
+const G=900,GY=440,SX=150,SY=330,MD=90;
+let S={name:'',res:Array(12).fill(null),coins:[0,0,0,0]},snd=true,AC;
+try{const x=JSON.parse(localStorage.getItem('b9'));if(x&&x.res)S=x}catch(e){}
+if(!S.Q||S.Q.length!=12){S.res=Array(12).fill(null);S.coins=[0,0,0,0];S.Q=genQ()}
+let Q=S.Q;
+function genQ(){const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),sh=a=>a.sort(()=>Math.random()-.5),A=ar;const op=(c,ds)=>{const s=new Set([c]);for(const d of sh(ds.slice()))if(d>0&&s.size<3)s.add(d);let k=1;while(s.size<3)s.add(c+k++);return sh([...s]).map(A)};const hs=(a,b)=>'اجمع '+Array(Math.min(a,b)).fill(Math.max(a,b)).join(' + ')+'.';const q=[],ts=sh([2,3,4,5,6,7,8,9,10]);
+for(let i=0;i<3;i++){const a=ts[i],b=R(2,10),p=a*b;q.push({s:0,q:i<2?`ما ناتج ${A(a)} × ${A(b)}؟`:`ما العدد المناسب في الفراغ؟\n${A(a)} × ${A(b)} = ___`,o:op(p,[p+a,p-a,p+b,p-b,p+1,p-1]),a:A(p),h:hs(a,b),d:'سهل'})}
+let g=R(2,6),n=R(2,8);q.push({s:1,q:`لدينا ${A(g)} مجموعات، في كل مجموعة ${A(n)} قطع. كم عدد القطع جميعها؟`,o:op(g*n,[g*n+n,g*n-n,g+n,g*n+g]),a:A(g*n),h:hs(g,n),d:'متوسط',v:[g,'🪙',0,'',n]});
+do{g=R(2,6);n=R(2,8)}while(g==n);q.push({s:1,q:`أي جملة ضرب تمثل ${A(g)} مجموعات، في كل مجموعة ${A(n)} قطع؟`,o:sh([`${A(g)} × ${A(n)}`,`${A(g)} × ${A(g)}`,`${A(n)} × ${A(n)}`]),a:`${A(g)} × ${A(n)}`,h:'حدد عدد المجموعات وعدد القطع في كل مجموعة.',d:'متوسط',v:[g,'🪙',0,'',n]});
+let a=R(3,9),b=R(3,10),p=a*b;q.push({s:1,q:`باع تاجر ${A(a)} صناديق من عبوات المربى، في كل صندوق ${A(b)} عبوات. كم عبوة باع التاجر؟`,o:op(p,[p+b,p-b,p+a,p-a]).map(x=>x+' عبوة'),a:A(p)+' عبوة',h:`أوجد ناتج ${A(a)} × ${A(b)}.`,d:'متوسط'});
+let k=R(2,10);q.push({s:2,q:`أكمل النمط:\n${[1,2,3,4].map(i=>A(k*i)).join('، ')}، ___`,o:op(5*k,[6*k,5*k+1,5*k-1,5*k+10]),a:A(5*k),h:`يزداد كل عدد عن العدد السابق بمقدار ${A(k)}.`,d:'متوسط'});
+a=R(2,10);b=R(2,9);q.push({s:2,q:`ما العدد المناسب في الفراغ؟\n___ × ${A(a)} = ${A(a*b)}`,o:op(b,[b+1,b-1,b+2,b-2]),a:A(b),h:`تذكر حقائق الضرب في ${A(a)}.`,d:'متقدم'});
+do{a=R(2,10);b=R(2,10)}while(a==b);p=a*b;q.push({s:2,q:`إذا كان ${A(a)} × ${A(b)} = ${A(p)}، فما ناتج ${A(b)} × ${A(a)}؟`,o:op(p,[p+a,p+b,p-a,p-b]),a:A(p),h:'ترتيب العوامل لا يغير الناتج.',d:'متقدم'});
+a=R(3,9);b=R(3,10);p=a*b;q.push({s:3,q:`يريد حمدان شراء ${A(a)} علب ألوان، إذا كان ثمن العلبة الواحدة ${A(b)} ريالات، فكم ريالًا سيدفع؟`,o:op(p,[p+b,p-b,p+a,p-a]).map(x=>x+' ريالًا'),a:A(p)+' ريالًا',h:'اضرب عدد علب الألوان في ثمن العلبة الواحدة.',d:'متقدم',v:[a,'🖍️',0,A(b)+' ريالات',1]});
+a=R(2,10);b=R(2,10);p=a*b;q.push({s:3,q:`ما العدد المناسب في الفراغ؟\n${A(a)} × ___ = ${A(p)}`,o:op(b,[b+1,b-1,b+2,b-2]),a:A(b),h:`تذكر حقائق الضرب في ${A(a)}.`,d:'متقدم'});
+a=R(2,10);b=R(2,9);p=a*b;q.push({s:3,q:`إذا كان ${A(a)} × ${A(b)} = ${A(p)}، فما ناتج ${A(a)} × ${A(b+1)}؟`,o:op(p+a,[p+b,p+a+b,p-a,p+2*a]),a:A(p+a),h:`أضف ${A(a)} إلى ${A(p)}.`,d:'التحدي الذهبي'});return q}
+try{localStorage.setItem('b9',JSON.stringify(S))}catch(e){}};
+function tn(f,d=.12,ty='sine',v=.12,dl=0){if(!snd)return;try{AC=AC||new AudioContext();const t=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={ok:()=>[523,659,784].forEach((f,i)=>tn(f,.15,'sine',.12,i*.1)),no:()=>tn(220,.25,'triangle'),pick:()=>tn(440,.06),pull:()=>tn(300,.1,'triangle'),fly:()=>tn(700,.25,'sawtooth',.06),hit:()=>tn(120,.18,'square',.1),star:()=>[880,1100,1320].forEach((f,i)=>tn(f,.12,'sine',.1,i*.07)),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tn(f,.2,'sine',.12,i*.13))};
+function togSnd(b,m){snd=!snd;$('sb').textContent=snd?'🔊':'🔇';if(!m)b.textContent=snd?'🔊 المؤثرات: تعمل':'🔇 المؤثرات: متوقفة'}
+function fs(){try{document.documentElement.requestFullscreen()}catch(e){}}
+if(!document.fullscreenEnabled)$('fsb').style.display='none';
+let scr='s0';function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.remove('on'));$(id).classList.add('on');scr=id;if(id=='s2')drawMap();window.scrollTo(0,0)}
+const tot=()=>{const r=S.res.filter(x=>x);return{n:r.length,pts:r.length*100,stars:r.length,first:r.filter(x=>x.first).length,wr:r.reduce((a,x)=>a+x.wrong,0),coins:S.coins.reduce((a,b)=>a+b,0),done:r.filter(x=>x.done).length}};
+const sDone=s=>[0,1,2].every(i=>S.res[s*3+i]&&S.res[s*3+i].done);
+const unl=s=>s==0||sDone(s-1);
+function startAdv(){const n=$('nm').value.trim();if(n)S.name=n;save();show('s2')}
+function drawMap(){$('mp').innerHTML=SN.map((n,i)=>{const d=sDone(i),u=unl(i),k=[0,1,2].filter(j=>S.res[i*3+j]).length;return`<div class="st ${u?'':'lock'}" onclick="${u?`startStage(${i})`:''}"><div class="e">${u?n[1]:'🔒'}</div><b>المرحلة ${ar(i+1)}: ${n[0]}</b><div>الصعوبة: ${n[2]}</div><div>${'⭐'.repeat(k)+'☆'.repeat(3-k)} ${d?'✅':''}</div></div>`}).join('')}
+// game
+let st=0,qi=0,mode='idle',paused=false,B=[],P=[],bird={x:SX,y:SY},drag=false,shotT=0,hit=false,shake=0,wrong=0,fp=null,T=0,last=0,cur=null;
+const cv=$('cv'),cx=cv.getContext('2d');
+function mk(L){B=L.map(([t,x,y,w,h])=>({t,x,y,w,h,vx:0,vy:0,hp:MT[t].hp,mx:MT[t].hp,m:w*h}))}
+function startStage(s,replay){st=s;mk(LV[s]);S.coins[s]=0;let f=[0,1,2].find(j=>!(S.res[s*3+j]&&S.res[s*3+j].done));qi=s*3+(f===undefined||replay?0:f);show('s3');paused=false;P=[];showQ()}
+function showQ(){const q=Q[qi];cur=q;mode='ask';wrong=0;fp=null;resetBird();$('hint').textContent='';$('nx').style.display='none';$('qp').classList.remove('h');
+$('qt').innerHTML=fmt(q.q);const v=q.v;$('vis').innerHTML=v?Array.from({length:v[0]},()=>`<div class="grp">${(v[1]+'').repeat(9).replace(/(.{1,2}?)(?=)/gu,'$1')}${v[3]?'<div class="tag">'+v[3]+'</div>':''}</div>`).join(''):'';
+if(v)document.querySelectorAll('#vis .grp').forEach(g=>{const t=g.querySelector('.tag');const e=[...v[1]];g.innerHTML=Array(v[4]||9).fill(v[1]).join('<i></i>').replace(/<i><\/i>/g,'<span></span>').split('<span></span>').map(x=>'<span>'+x+'</span>').join('')+(t?t.outerHTML:'')});
+const o=[...q.o].sort(()=>Math.random()-.5);$('os').innerHTML=o.map(x=>`<button onclick="pick(this)">${fmt(x)}</button>`).join('');$('os').dataset.o=JSON.stringify(o);hud()}
+function pick(b){if(mode!='ask')return;const o=JSON.parse($('os').dataset.o),i=[...$('os').children].indexOf(b),val=o[i];sfx.pick();if(fp===null)fp=val;
+if(val==cur.a){mode='ready';b.classList.add('ok');sfx.ok();S.res[qi]={first:wrong==0,wrong,pick:fp,done:false};save();toast(['رائع! أطلق طائرك الآن.','أحسنت يا بطل الرياضيات!','إجابة صحيحة، نجمة جديدة لك!','ممتاز! أنت تتقن جدول الضرب.','عمل مدهش! استعد للتصويب.','أنت تقترب من الكنز!'][Math.random()*6|0]+' ⭐ +١٠٠');setTimeout(sfx.star,300);setTimeout(()=>{if(mode=='ready')$('qp').classList.add('h')},900);resetBird();hud()}
+else{wrong++;b.classList.add('no');sfx.no();const m=['حاول مرة أخرى، أنت تستطيع!','فكر قليلًا ثم أعد المحاولة.','تذكر حقائق الضرب.','يمكنك الاستعانة بالتلميح.','فرصة جديدة للوصول إلى الإجابة.'];toast(m[Math.random()*5|0]);setTimeout(()=>b.classList.remove('no'),450)}}
+function doHint(){if(cur&&(mode=='ask'||mode=='ready'||mode=='after')){$('hint').textContent='💡 '+cur.h}}
+let tt;function toast(t){const e=$('ts');e.textContent=t;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,1700)}
+function resetBird(){bird={x:SX,y:SY,vx:0,vy:0};drag=false}
+function hud(){const t=tot(),q=Q[qi];$('hud').innerHTML=`<span>👤 ${S.name||'بطل'}</span><span>${SN[st][1]} ${SN[st][0]}</span><span>سؤال ${ar(qi+1)}/١٢</span><span>✅ ${ar(t.n)}</span><span>🥇 من أول مرة ${ar(t.first)}</span><span>🏆 ${ar(t.pts)}</span><span>⭐ ${ar(t.stars)}</span><span>🪙 ${ar(t.coins)}</span>`;$('pbi').style.width=(t.done/12*100)+'%'}
+function togPause(){paused=!paused;$('pz').textContent=paused?'▶ استئناف':'⏸ إيقاف'}
+function retarget(){if(mode=='fly'||mode=='ready'){mode='ready';resetBird();hit=false;toast('أعد التصويب 🎯')}}
+function toMap(){mode='idle';show('s2')}
+function ask(m,f){$('mt').textContent=m;$('my').onclick=()=>{$('md').classList.remove('on');f()};$('md').classList.add('on')}
+function askRestart(){ask('هل تريد مسح التقدم وإعادة اللعبة من البداية؟',restart)}
+function restart(){S.Q=Q=genQ();S.res=Array(12).fill(null);S.coins=[0,0,0,0];save();show('s2')}
+// physics
+function boom(b){for(let i=0;i<12;i++)P.push({x:b.x+b.w/2,y:b.y+b.h/2,vx:(Math.random()-.5)*300,vy:-Math.random()*250,l:1,c:b.t=='m'?'#7cb342':b.t=='t'?'#ffd600':MT[b.t].c,s:3+Math.random()*5});if(b.t=='m')P.push({x:b.x,y:b.y,vx:0,vy:-60,l:1,c:'#fff',s:0,txt:'💥'})}
+function dmg(b,d){if(d<=0||b.dead)return;b.hp-=d;if(b.hp<=0){b.dead=true;boom(b);S.coins[st]+=b.t=='m'?20:b.t=='t'?50:5;sfx.hit();hud()}}
+function step(dt){for(const b of B){if(b.dead)continue;b.vy+=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y+b.h>GY){b.y=GY-b.h;if(b.vy>220)dmg(b,(b.vy-220)*.15);b.vy=0;b.vx*=.92}}
+for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],c=B[j];if(a.dead||c.dead)continue;const ox=Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x),oy=Math.min(a.y+a.h,c.y+c.h)-Math.max(a.y,c.y);if(ox<=0||oy<=0)continue;
+const ia=1/a.m,ic=1/c.m;let nx=0,ny=0,pen;if(oy<ox){pen=oy;ny=a.y+a.h/2<c.y+c.h/2?-1:1}else{pen=ox;nx=a.x+a.w/2<c.x+c.w/2?-1:1}
+const k=pen*.8/(ia+ic);a.x+=nx*k*ia;a.y+=ny*k*ia;c.x-=nx*k*ic;c.y-=ny*k*ic;const rv=(a.vx-c.vx)*nx+(a.vy-c.vy)*ny;
+if(rv<0){const q=-1.1*rv/(ia+ic);a.vx+=q*ia*nx;a.vy+=q*ia*ny;c.vx-=q*ic*nx;c.vy-=q*ic*ny;if(-rv>130){const d=(-rv-130)*.25;dmg(a,d);dmg(c,d)}}
+if(ny){a.vx*=.985;c.vx*=.985}}}
+function stepBird(dt){if(mode!='fly')return;bird.vy+=G*dt;bird.x+=bird.vx*dt;bird.y+=bird.vy*dt;
+if(bird.y+14>GY){bird.y=GY-14;bird.vy*=-.3;bird.vx*=.85;if(Math.abs(bird.vy)<30)bird.vy=0}
+for(const b of B){if(b.dead)continue;const px=Math.max(b.x,Math.min(bird.x,b.x+b.w)),py=Math.max(b.y,Math.min(bird.y,b.y+b.h));let dx=bird.x-px,dy=bird.y-py,d=Math.hypot(dx,dy);
+if(d<14){if(d<.01){dx=0;dy=-1;d=1}const nx=dx/d,ny=dy/d;bird.x+=nx*(14-d);bird.y+=ny*(14-d);const rv=(bird.vx-b.vx)*nx+(bird.vy-b.vy)*ny;
+if(rv<0){const ib=1/b.m,ik=1/2500,j=-1.3*rv/(ib+ik);bird.vx+=j*ik*nx;bird.vy+=j*ik*ny;b.vx-=j*ib*nx;b.vy-=j*ib*ny;hit=true;shake=Math.min(8,-rv/50);sfx.hit();dmg(b,-rv*(b.t=='s'?.12:.3))}}}}
+function quiet(){return B.every(b=>b.dead||Math.hypot(b.vx,b.vy)<25)}
+function endShot(){const done=hit;if(!done){mode='ready';resetBird();toast('لم يصب الحصن، أعد التصويب 🎯');return}
+mode='after';S.res[qi].done=true;save();hud();const last=qi%3==2;$('nx').textContent=last?'إكمال المرحلة 🏁':'السؤال التالي ◀';$('nx').style.display='block'}
+function nextQ(){$('nx').style.display='none';if(qi%3==2)stageDone();else{qi++;showQ()}}
+function stageDone(){sfx.win();conf();const t=tot(),a=st*3,rs=[0,1,2].map(i=>S.res[a+i]);$('sn').textContent=SN[st][0]+' '+SN[st][1];$('ss').textContent='⭐⭐⭐';
+$('sx').innerHTML=`<div class="kv">النقاط: ${ar(300)}</div><div class="kv">من أول محاولة: ${ar(rs.filter(r=>r.first).length)}/٣</div><div class="kv">🪙 ${ar(S.coins[st])}</div>`;$('snx').textContent=st==3?'النتائج النهائية 🏆':'المرحلة التالية';save();show('s4')}
+function afterStage(){if(st==3){fillFin();show('fin');sfx.win();conf()}else startStage(st+1)}
+function conf(){for(let i=0;i<50;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=['#f44336','#ffeb3b','#4caf50','#2196f3','#e91e63'][i%5];d.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}}
+function fillFin(){const t=tot(),p=Math.round(t.first/12*100),m=t.first>=11?'🥇 وسام بطل الرياضيات الذهبي':t.first>=9?'🥈 وسام الطائر الذكي الفضي':t.first>=6?'🥉 وسام المستكشف البرونزي':'🎖️ وسام المثابر — أعد التدريب وستتحسن!';
+const nm=S.name||'بطل الضرب',ds=[0,1,2,3].filter(sDone).length;
+$('fr').innerHTML=[['👤 الاسم',nm],['📘 الدرس','جدول الضرب'],['الأسئلة الكلي','١٢'],['المكتملة صحيحًا',ar(t.n)],['صحيحة من أول محاولة',ar(t.first)],['المحاولات الخاطئة',ar(t.wr)],['نسبة الإتقان',ar(p)+'٪'],['النقاط',ar(t.pts)+' من ١٢٠٠'],['النجوم',ar(t.stars)+' من ١٢'],['🪙 العملات',ar(t.coins)],['المراحل',ar(ds)+' من ٤'],['الوسام',m]].map(x=>`<div class="kv">${x[0]}: <b>${x[1]}</b></div>`).join('');
+$('cn').textContent=nm;$('cr').innerHTML=[['النقاط',ar(t.pts)],['النجوم',ar(t.stars)+'⭐'],['الإتقان',ar(p)+'٪'],['الوسام',m]].map(x=>`<div class="kv">${x[0]}: <b>${x[1]}</b></div>`).join('');$('cd').textContent='التاريخ: '+new Date().toLocaleDateString('ar-EG')}
+function review(){show('rvw');$('rl').innerHTML=Q.map((q,i)=>{const r=S.res[i];return`<div class="rv"><b>${ar(i+1)}.</b> ${fmt(q.q)}<br>✅ الصحيحة: ${fmt(q.a)}<br>${r?(r.first?'🟢':'🔴')+' اختيارك الأول: '+fmt(r.pick):'—'}</div>`}).join('')}
+// input
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*500/r.height}};
+cv.onpointerdown=e=>{if(mode!='ready'||paused)return;const p=pt(e);if(Math.hypot(p.x-bird.x,p.y-bird.y)<50){drag=true;cv.setPointerCapture(e.pointerId);sfx.pull()}};
+cv.onpointermove=e=>{if(!drag)return;const p=pt(e);let dx=p.x-SX,dy=p.y-SY,d=Math.hypot(dx,dy);if(d>MD){dx*=MD/d;dy*=MD/d}bird.x=SX+dx;bird.y=Math.min(SY+dy,GY-14)};
+cv.onpointerup=cv.onpointercancel=e=>{if(!drag)return;drag=false;const d=Math.hypot(bird.x-SX,bird.y-SY);if(d<18){resetBird();return}bird.vx=(SX-bird.x)*8;bird.vy=(SY-bird.y)*8;mode='fly';shotT=0;hit=false;sfx.fly()};
+// draw
+function bd(x,y,c,a){cx.save();cx.globalAlpha=a;cx.translate(x,y);cx.fillStyle=c;cx.strokeStyle='#0004';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,15,0,7);cx.fill();cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(-5,-3,5,0,7);cx.arc(5,-3,5,0,7);cx.fill();cx.fillStyle='#000';cx.beginPath();cx.arc(-4,-3,2,0,7);cx.arc(6,-3,2,0,7);cx.fill();cx.fillStyle='#ffa000';cx.beginPath();cx.moveTo(-3,3);cx.lineTo(9,5);cx.lineTo(-3,10);cx.fill();cx.strokeStyle='#000';cx.beginPath();cx.moveTo(-10,-10);cx.lineTo(0,-6);cx.moveTo(12,-10);cx.lineTo(3,-6);cx.stroke();cx.restore()}
+function draw(){cx.save();cx.clearRect(0,0,900,500);if(shake>.2){cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.9}
+let g=cx.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#4aa8ec');g.addColorStop(1,'#bfe9ff');cx.fillStyle=g;cx.fillRect(-10,-10,920,GY+10);
+cx.fillStyle='#fff';for(let i=0;i<4;i++){const x=((T*14+i*260)%1100)-100,y=50+i*38;cx.beginPath();cx.arc(x,y,24,0,7);cx.arc(x+26,y-8,30,0,7);cx.arc(x+55,y,22,0,7);cx.fill()}
+cx.fillStyle='#8bc34a';cx.beginPath();cx.ellipse(250,GY,320,110,0,Math.PI,0);cx.fill();cx.fillStyle='#689f38';cx.beginPath();cx.ellipse(720,GY,300,150,0,Math.PI,0);cx.fill();
+cx.fillStyle='#4caf50';cx.fillRect(-10,GY,920,70);cx.fillStyle='#795548';cx.fillRect(-10,GY+20,920,60);cx.font='34px serif';cx.fillText('🌳',40,GY-4);cx.fillText('🌷',300,GY+8);cx.fillText('🌳',850,GY-4);
+// sling back
+cx.strokeStyle='#5d3a1a';cx.lineWidth=9;cx.lineCap='round';cx.beginPath();cx.moveTo(SX,GY);cx.lineTo(SX,SY+20);cx.moveTo(SX,SY+20);cx.lineTo(SX-14,SY-8);cx.moveTo(SX,SY+20);cx.lineTo(SX+14,SY-8);cx.stroke();
+const fl=mode=='fly',pull=mode=='ready'||mode=='ask',bx=(fl?bird.x:pull?bird.x:SX),by=(fl?bird.y:pull?bird.y:SY),qx=pull?bird.x:SX,qy=pull?bird.y:SY;
+cx.strokeStyle='#3e2723';cx.lineWidth=5;cx.beginPath();cx.moveTo(SX+14,SY-8);cx.lineTo(qx,qy);cx.stroke();
+for(const b of B){if(b.dead)continue;if(b.t=='m'){cx.fillStyle='#7cb342';cx.strokeStyle='#33691e';cx.lineWidth=3;cx.beginPath();cx.arc(b.x+20,b.y+20,20,0,7);cx.fill();cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(b.x+13,b.y+16,6,0,7);cx.arc(b.x+27,b.y+16,6,0,7);cx.fill();cx.fillStyle='#000';cx.beginPath();cx.arc(b.x+14,b.y+17,2.5,0,7);cx.arc(b.x+26,b.y+17,2.5,0,7);cx.fill();cx.beginPath();cx.arc(b.x+20,b.y+28,6,0,Math.PI);cx.stroke();continue}
+if(b.t=='t'){cx.font='38px serif';cx.fillText('🎁',b.x,b.y+34);continue}
+const m=MT[b.t];cx.globalAlpha=b.t=='g'?.8:1;cx.fillStyle=m.c;cx.strokeStyle=m.e;cx.lineWidth=3;cx.fillRect(b.x,b.y,b.w,b.h);cx.strokeRect(b.x,b.y,b.w,b.h);cx.globalAlpha=1;
+if(b.hp<b.mx*.6){cx.strokeStyle='#0006';cx.lineWidth=2;cx.beginPath();cx.moveTo(b.x+3,b.y+3);cx.lineTo(b.x+b.w/2,b.y+b.h/2);cx.lineTo(b.x+b.w-3,b.y+b.h/2+5);cx.stroke()}}
+if(drag){cx.fillStyle='#fff';for(let i=1;i<=16;i++){const t=i*.07,vx=(SX-bird.x)*8,vy=(SY-bird.y)*8;cx.beginPath();cx.arc(bird.x+vx*t,bird.y+vy*t+.5*G*t*t,4-i*.12,0,7);cx.fill()}}
+bd(bx,by,SN[st][3],mode=='ask'?.45:1);
+cx.strokeStyle='#3e2723';cx.lineWidth=5;cx.beginPath();cx.moveTo(SX-14,SY-8);cx.lineTo(qx,qy);cx.stroke();
+for(const p of P){cx.globalAlpha=Math.max(p.l,0);if(p.txt){cx.font='30px serif';cx.fillText(p.txt,p.x,p.y)}else{cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)}}cx.globalAlpha=1;cx.restore()}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000||0,.05);last=t;T+=dt;
+if(scr=='s3'){if(!paused){for(let k=0;k<3;k++){stepBird(dt/3);step(dt/3)}
+if(mode=='fly'){shotT+=dt;const out=bird.x>1000||bird.x<-100,stopped=Math.hypot(bird.vx,bird.vy)<20&&bird.y>GY-16;if(shotT>10||(shotT>1.2&&(out||stopped)&&quiet()))endShot()}
+for(const p of P){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt*.9}P=P.filter(p=>p.l>0)}draw()}}
+requestAnimationFrame(loop);
+</script></body></html>
